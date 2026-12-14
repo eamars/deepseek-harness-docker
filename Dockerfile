@@ -1,14 +1,14 @@
 # DSH comes from the eamars/deepseek-harness fork at the commit Asuna runs
-# (Asuna's tools/dsh-inline/source.json: branch asuna/0.2.2-alpha.3). That
-# branch is the npm 0.2.2-alpha.3 release plus commits in the packages named
+# (Asuna's tools/dsh-inline/source.json: branch asuna/0.3.0-rc.1). That
+# branch is the npm 0.3.0-rc.1 release plus commits in the packages named
 # by DSH_FORK_PACKAGES, so the image installs the release and replaces those
 # packages' lib with builds from the fork commit. These pins live here only;
 # compose passes an override when one is set in the environment.
-ARG DSH_VERSION=0.2.2-alpha.3
+ARG DSH_VERSION=0.3.0-rc.1
 ARG DSH_FORK_REPOSITORY=https://github.com/eamars/deepseek-harness.git
-ARG DSH_FORK_COMMIT=4a4f9f1d77532afeb1fd776019d0f463d0b721cc
+ARG DSH_FORK_COMMIT=1d97b05ce6614d89502836451237f5e38835d439
 ARG DSH_UPSTREAM_REPOSITORY=https://github.com/deepseek-ai/deepseek-harness.git
-ARG DSH_FORK_PACKAGES="client/ui-chat client/ui-renderer compaction/compaction-basic"
+ARG DSH_FORK_PACKAGES="client/ui-chat client/ui-renderer compaction/compaction-basic session/session-projection-cache"
 
 FROM node:24-trixie-slim AS dsh-fork
 

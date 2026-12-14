@@ -9,15 +9,16 @@ to the persistent `dsh-workspace` volume.
 ## DSH source
 
 DSH comes from the [eamars/deepseek-harness](https://github.com/eamars/deepseek-harness)
-fork, at the same commit Asuna runs: branch `asuna/0.2.2-alpha.3`, commit
-`4a4f9f1d77`. That branch is the `0.2.2-alpha.3` release plus commits in
+fork, at the same commit Asuna runs: branch `asuna/0.3.0-rc.1`, commit
+`1d97b05ce6`. That branch is the `0.3.0-rc.1` release plus commits in
 `dsh-client-ui-chat`, `dsh-client-ui-renderer` (Asuna's native chat
-composition) and `dsh-compaction-basic` (`compactNow` takes an optional
-`keepFrom`; with no options it behaves as the release). The image installs
-`@deepseek-ai/dsh@0.2.2-alpha.3` from npm. A builder stage builds the fork
-commit with Asuna's build steps, and the image puts the `lib` of each package
-in `DSH_FORK_PACKAGES` in place of the npm copy. This is the same composition
-Asuna runs.
+composition), `dsh-compaction-basic` (`compactNow` takes an optional
+`keepFrom`; with no options it behaves as the release) and
+`dsh-session-projection-cache` (`writeData`, a checkpoint written from stored
+Session data). The image installs `@deepseek-ai/dsh@0.3.0-rc.1` from npm. A
+builder stage builds the fork commit with Asuna's build steps, and the image
+puts the `lib` of each package in `DSH_FORK_PACKAGES` in place of the npm
+copy. This is the same composition Asuna runs.
 
 The build fails when:
 
@@ -177,10 +178,12 @@ time the stack is started or refreshed.
 Upstream DSH `0.1.2-rc.1` moved settings, credentials, and model discovery
 behind loopback checks; DSH `0.1.7-rc.2` also requires a browser token/cookie
 for page and RPC access. During `docker build`, `dsh-lan-patch.mjs` patches
-`dsh-client-connection`: both client bundles (`client.browser.js`, which the
-page loads, and `client.node.js`) report loopback (`isLoopback: true`). The server's page/RPC authentication methods are
-replaced with the LAN deployment's unauthenticated policy. Asuna's container
-applies the same patch. The build fails if upstream changes the patched code.
+two packages. In `dsh-client-connection`, both client bundles
+(`client.browser.js`, which the page loads, and `client.node.js`) report
+loopback (`isLoopback: true`). In `dsh-host-authentication-token` (DSH 0.3's
+browser login, one provider of Connection's authentication service), the
+provider admits every request as one owner Peer, and the printed URL carries
+no token. The build fails if upstream changes the patched code.
 Combined with Caddy's existing `header_up Host
 localhost:3080` / `Origin http://localhost:3080`, the server-side Host/Origin
 trust check passes and **Settings → Models** works from the LAN HTTPS URL
